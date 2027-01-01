@@ -1,3 +1,10 @@
+## v1.0.3 (2027-01-01)
+
+### Fix
+
+- update dependencies to clear security alerts (#90)
+- update dependencies to clear security alerts
+
 ## v1.0.2 (2027-01-01)
 
 ### Fix
