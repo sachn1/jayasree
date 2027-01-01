@@ -25,6 +25,7 @@ const {
   composeMark,
   tightenMarks,
   offsetSvgPath,
+  inkExtentX,
   markContentAnchorX,
   applyMarkStroke,
   applySequentialMarkStrokes,
@@ -43,6 +44,25 @@ const {
 
 beforeEach(() => {
   for (const key of Object.keys(STROKE_LIBRARY)) delete STROKE_LIBRARY[key];
+});
+
+describe("inkExtentX", () => {
+  it("measures the ink across every component, shifted by its x", () => {
+    const groups = [
+      { components: [{ d: "M0 0 L100 0 L100 50 Z", x: 0 }] },
+      { components: [{ d: "M-20 0 H300", x: 400 }] },
+    ];
+    expect(inkExtentX(groups)).toEqual({ minX: 0, maxX: 700 });
+  });
+
+  it("reports ink past the last advance so the frame can cover it", () => {
+    const groups = [{ components: [{ d: "M0 0 L120 0", x: 0 }] }];
+    expect(inkExtentX(groups).maxX).toBe(120);
+  });
+
+  it("returns no extent when there is no ink", () => {
+    expect(inkExtentX([{ components: [] }])).toEqual({ minX: Infinity, maxX: -Infinity });
+  });
 });
 
 describe("offsetSvgPath", () => {

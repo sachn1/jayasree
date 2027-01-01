@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it } from "vitest";
 import { STROKE_LIBRARY, _internal } from "../js/src/index.js";
 
-const { tryComposeStroke, resolveGhostEntry, resolveSegments, normalizeChillus } = _internal;
+const { tryComposeStroke, resolveGhostEntry, resolveSegments, normalizeChillus, inkExtentX } =
+  _internal;
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const glyphData = JSON.parse(readFileSync(`${ROOT}js/src/glyph-data.json`, "utf-8"));
@@ -138,4 +139,28 @@ describe("conjunct + subjoined mark + trailing mark (2-level chain)", () => {
       }
     }
   }
+});
+
+describe("ink extent of a word-final virama", () => {
+  const laidOut = (word) => {
+    let penX = 0;
+    const segGroups = resolveSegments(word, glyphData.clusters, glyphData.marks, glyphData.legacyEncodings).map(
+      ({ entry }) => {
+        const grp = { components: entry.glyphs.map((g) => ({ d: g.d, x: penX + g.x })) };
+        penX += entry.advance;
+        return grp;
+      }
+    );
+    return { segGroups, totalAdvance: penX };
+  };
+
+  it("reaches past the total advance for ഓട്", () => {
+    const { segGroups, totalAdvance } = laidOut("ഓട്");
+    expect(inkExtentX(segGroups).maxX).toBeGreaterThan(totalAdvance);
+  });
+
+  it("stays inside the total advance for ഓടു", () => {
+    const { segGroups, totalAdvance } = laidOut("ഓടു");
+    expect(inkExtentX(segGroups).maxX).toBeLessThanOrEqual(totalAdvance);
+  });
 });

@@ -520,6 +520,34 @@ function resolveGhostEntry(cluster, clusters, marks, legacyAtomsSet = new Set())
 }
 
 /**
+ * The leftmost and rightmost x of the ink in a laid-out text, from its glyph outlines' absolute path
+ * coordinates (control points included, so it never under-measures a curve).
+ *
+ * A mark drawn past its base's advance (a word-final Malayalam virama, say) has ink outside
+ * `0..totalAdvance`, so the drawing frame cannot be sized from the advances alone.
+ *
+ * @param {{ components: { d: string, x: number }[] }[]} segGroups
+ * @returns {{ minX: number, maxX: number }} `Infinity`/`-Infinity` if there is no ink.
+ */
+function inkExtentX(segGroups) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (const grp of segGroups) {
+    for (const c of grp.components) {
+      for (const [, cmd, coordStr] of c.d.matchAll(/([MLCSQTH])\s*([-\d.e]+(?:\s+[-\d.e]+)*)/g)) {
+        const coords = coordStr.trim().split(/\s+/).map(Number);
+        const xs = cmd === "H" ? coords : coords.filter((_, i) => i % 2 === 0);
+        for (const v of xs) {
+          minX = Math.min(minX, c.x + v);
+          maxX = Math.max(maxX, c.x + v);
+        }
+      }
+    }
+  }
+  return { minX, maxX };
+}
+
+/**
  * Offset every absolute coordinate in an SVG path's `d` string by (dx, dy).
  * Mirrors tools/.../stroke_compose.py's `offset_svg_path` exactly - same
  * regex-based approach, needed here to compose *stroke* paths at runtime
@@ -1331,7 +1359,10 @@ export function createStrokeWriter(container, options = {}) {
     const { unitsPerEm, ascent, descent, totalAdvance, segGroups, glyphData: traceGlyphData } =
       trace;
     const pad = unitsPerEm * 0.1;
-    const vb = `${-pad} ${-ascent - pad} ${totalAdvance + pad * 2} ${ascent - descent + pad * 2}`;
+    const ink = inkExtentX(segGroups);
+    const left = Math.min(0, ink.minX);
+    const right = Math.max(totalAdvance, ink.maxX);
+    const vb = `${left - pad} ${-ascent - pad} ${right - left + pad * 2} ${ascent - descent + pad * 2}`;
     const svg = svgEl("svg", { viewBox: vb });
 
     // Ghost: filled outlines of all clusters.
@@ -1655,6 +1686,7 @@ export const _internal = {
   tightenMarks,
   resolveGhostEntry,
   offsetSvgPath,
+  inkExtentX,
   markContentAnchorX,
   applyMarkStroke,
   applySequentialMarkStrokes,
