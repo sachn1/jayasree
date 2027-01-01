@@ -1,3 +1,11 @@
+## v1.0.2 (2027-01-01)
+
+### Fix
+
+- **js**: stop clipping a word-final virama and match the demo's 1x pace in ml-font (#88)
+- **js**: set the Malayalam font package's base pen speed to the demo's 1x pace
+- **js**: size the drawing frame to the ink so a word-final virama is not clipped
+
 ## v1.0.1 (2026-11-26)
 
 ### Fix
