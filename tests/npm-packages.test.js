@@ -86,6 +86,7 @@ describe("data packages", () => {
     const font = DATA_PACKAGES.find((s) => s.name === "ml-font");
     expect(indexSource(font)).toContain("export const glyphData");
     expect(indexSource(font)).toContain("outlineFallback: false");
+    expect(indexSource(font)).toContain("speed: 3000");
   });
 
   it("Ensure that a package copies the data it names, byte for byte", () => {
@@ -106,6 +107,7 @@ describe("package READMEs and the build", () => {
     const font = DATA_PACKAGES.find((s) => s.name === "ml-font");
     expect(readmeSource(font)).toContain("createStrokeWriter(document.getElementById(\"stage\"), writerOptions)");
     expect(readmeSource(font)).toContain("outlineFallback: false");
+    expect(readmeSource(font)).toContain("speed: 3000");
   });
 
   it("Ensure that building leaves every other file in --out alone", () => {

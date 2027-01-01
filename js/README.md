@@ -43,7 +43,7 @@ writer.destroy();  // cancel + clear the container
 ```
 
 For Hindi, import from `@jayasree-stroke/hi` instead. For Malayalam strokes taken from the fonts, import from
-`@jayasree-stroke/ml-font` and create the writer with its `writerOptions` (`outlineFallback: false`, below). Each
+`@jayasree-stroke/ml-font` and create the writer with its `writerOptions` (`outlineFallback: false` and a base `speed` of 3000, below). Each
 data package stands alone; use **one writer per language**, and never load the handwriting and font strokes into
 the same page: stroke data is shared by all writers on a page and the first loaded wins. A wrong URL fails
 silently for strokes (outline tracing takes over), so check `writer.getFallbackClusters()` if the pen looks like

@@ -69,11 +69,12 @@ export const DATA_PACKAGES = [
       "stroke-data.json": "js/src/stroke-data.font.json",
     },
     exports: { glyphData: "glyph-data.json", strokeData: "stroke-data.json" },
-    extraExport: "export const writerOptions = { outlineFallback: false };",
+    extraExport: "export const writerOptions = { outlineFallback: false, speed: 3000 };",
     writerArg: "writerOptions",
     note:
-      "\n`writerOptions` is `{ outlineFallback: false }`: a letter these strokes lack gets no pen stroke, never an\n" +
-      "outline trace. Don't load this package's strokes together with the handwriting ones; the first loaded wins.\n",
+      "\n`writerOptions` is `{ outlineFallback: false, speed: 3000 }`: a letter these strokes lack gets no pen stroke,\n" +
+      "never an outline trace, and the pen runs at half the library's default speed, the pace the demo's 1x uses\n" +
+      "for Malayalam. Don't load this package's strokes together with the handwriting ones; the first loaded wins.\n",
     licenceText:
       "SIL Open Font License 1.1. The strokes are taken from the sources of Chilanka, Manjari and Nupuram\n" +
       "(Swathanthra Malayalam Computing) and the outlines from Manjari; their licence texts and copyright\n" +
